@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Klasifikasi Kata Kerja Jepang</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+  <main class="container">
+    <section class="text-center">
+      <h2>Klasifikasi Kata Kerja Jepang</h2>
+      <figure class="text-center">
+        <blockquote class="blockquote">
+          <p>Dengan: Support Vector Machines & Random Forests</p>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+          Mang <cite title="Source Title">Kompos</cite>
+        </figcaption>
+      </figure>
+    </section>
+
+    <form method="post" onsubmit="return validateForm()">
+        {% csrf_token %}
+        <div class="mb-3 row">
+            <label for="japanese_verb" class="col-sm-4 col-form-label">Masukkan Kata Kerja Jepang:</label>
+            <div class="col-sm-8">
+              <input type="text" class="form-control" id="japanese_verb" name="japanese_verb" value="{{ japanese_verb|default:'' }}">
+            </div>
+        </div>
+
+        <div class="mb-3 row">
+            <label for="true_class" class="col-sm-4 col-form-label">Pilih Kelas Seharusnya:</label>
+            <div class="col-sm-8">
+                <select class="form-control" id="true_class" name="true_class">
+                    <option value="">-- Pilih Kelas --</option>
+                    <option value="k1" {% if true_class == "k1" %}selected{% endif %}>k1</option>
+                    <option value="k2" {% if true_class == "k2" %}selected{% endif %}>k2</option>
+                    <option value="k3" {% if true_class == "k3" %}selected{% endif %}>k3</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-success">Klasifikasikan</button>
+    </form>
+
+    {% if romaji %}
+    <h3>Hasil</h3>
+    <table class="table">
+        <thead>
+        <tr>
+          <th scope="col">Items</th>
+          <th scope="col">Keterangan</th>
+        </tr>
+        </thead>
+        <tbody class="table-group-divider">
+          <tr>
+            <td>Romaji</td>
+            <td>{{ romaji }}</td>
+          </tr>
+          <tr>
+            <td>Arti</td>
+            <td>{{ meaning }}</td>
+          </tr>
+          <tr>
+            <td>Status di Dataset</td>
+            <td>
+              {% if ada_di_dataset %}
+                <span class="text-success">✅ Ada di dalam dataset</span>
+              {% else %}
+                  <span class="text-danger">❌ TIDAK ada dalam dataset</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td>Kelas Seharusnya</td>
+            <td>{{ true_class }}</td>
+          </tr>
+          <tr>
+            <td>Prediksi SVM</td>
+            <td>{{ hasil_svm }}</td>
+          </tr>
+          <tr>
+            <td>Tingkat Keyakinan SVM</td>
+            <td>{{ prob_svm|floatformat:2 }}%</td>
+          </tr>
+          <tr>
+            <td>Prediksi RF</td>
+            <td>{{ hasil_rf }}</td>
+          </tr>
+          <tr>
+            <td>Tingkat Keyakinan RF</td>
+            <td>{{ prob_rf|floatformat:2 }}%</td>
+          </tr>
+        </tbody>
+      </table>
+    {% endif %}
+  </main>
+
+  <!-- Modal Bootstrap untuk Pesan Error -->
+  <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title text-danger" id="errorModalLabel">Validasi Error</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                  <p id="errorMessage"></p>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- JavaScript untuk Validasi dengan Modal -->
+  <script>
+      function validateForm() {
+          var verb = document.getElementById("japanese_verb").value.trim();
+          var trueClass = document.getElementById("true_class").value;
+
+          if (verb === "") {
+              showModal("Masukkan kata kerja Jepang terlebih dahulu.");
+              return false;
+          }
+
+          if (trueClass === "") {
+              showModal("Pilih kelas seharusnya.");
+              return false;
+          }
+
+          return true;
+      }
+
+      function showModal(message) {
+          document.getElementById("errorMessage").innerText = message;
+          var errorModal = new bootstrap.Modal(document.getElementById("errorModal"));
+          errorModal.show();
+      }
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload File Excel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <main class="container">
+        <h2 class="text-center">Upload File Excel untuk Prediksi Kata Kerja</h2>
+        <form method="post" enctype="multipart/form-data" class="text-center">
+            {% csrf_token %}
+            <input type="file" name="excel_file" accept=".xlsx, .xls" class="form-control mb-3">
+            <button type="submit" class="btn btn-primary">Unggah dan Prediksi</button>
+        </form>
+
+        {% if error %}
+        <div class="alert alert-danger mt-3">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        {% if results %}
+        <h3 class="mt-4">Hasil Prediksi</h3>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Kata Kerja</th>
+                    <th>Romaji</th>
+                    <th>Status Di Dataset</th>
+                    <th>Arti</th>
+                    <th>Class Seharusnya</th>
+                    <th>Prediksi SVM</th>
+                    <th>Keyakinan SVM</th>
+                    <th>Prediksi RF</th>
+                    <th>Keyakinan RF</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                <tr {% if result.hasil_svm != result.true_class or result.hasil_rf != result.true_class %} class="table-danger" {% endif %}>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ result.verb }}</td>
+                    <td>{{ result.romaji }}</td>
+                    <td>
+                        {% if result.ada_di_dataset %}
+                            <span class="text-success">✅ Ada di dalam dataset</span>
+                        {% else %}
+                            <span class="text-danger">❌ TIDAK ada dalam dataset</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ result.meaning }}</td>
+                    <td>{{ result.true_class }}</td>  <!-- Menampilkan Class Seharusnya -->
+                    <td>{{ result.hasil_svm }}</td>
+                    <td>{{ result.prob_svm }}</td>
+                    <td>{{ result.hasil_rf }}</td>
+                    <td>{{ result.prob_rf }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </main>
+</body>
+</html>
